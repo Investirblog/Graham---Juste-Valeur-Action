@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Valeur Intrinsèque - Graham (Investir.blog)</title>
+    
+    <style>
+        #input_table,
+        #output_table {
+            max-width: 700px;
+            margin: 10px auto;
+        }
+
+        @media only screen and (max-width: 900px) {
+            #input_table,
+            #output_table {
+                max-width: 100%;
+            }
+        }
+
+        .calculation_table {
+            display: flex;
+            align-items: stretch;
+        }
+        .calculation_table table {
+            margin: 0;
+            height: 100%;
+        }
+        /* Chrome, Safari, Edge, Opera */
+        .calculation_table input::-webkit-outer-spin-button,
+        .calculation_table input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        .calculation_table input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        #input_table,
+        #output_table {
+            border: 1px solid #000;
+            display: inline-block;
+            margin: 10px;
+            width: 50%;
+        }
+        #input_table td,
+        #output_table td {
+            text-align: center;
+        }
+
+        #input_table table th,
+        #output_table table th {
+            background: #000;
+            color: #fff;
+            text-align: center;
+            height: 35px;
+        }
+
+        #input_table input:focus,
+        #input_table input:focus,
+        #output_table input:focus,
+        #output_table input:focus {
+            outline: none;
+        }
+        #input_table input:required,
+        #input_table input:invalid,
+        #input_table input:required,
+        #input_table input:invalid,
+        #output_table input:required,
+        #output_table input:invalid,
+        #output_table input:required,
+        #output_table input:invalid {
+            box-shadow: none;
+        }
+        #input_table .element_symbol,
+        #output_table .element_symbol {
+            display: flex;
+            border: 1px solid #000;
+            text-align: left;
+            padding: 2px;
+            min-height: 24px;
+            box-sizing: border-box;
+        }
+
+        #output_table .element_symbol {
+            background-color: #000;
+            color: #fff;
+        }
+        #input_table .element_symbol > *,
+        #output_table .element_symbol > * {
+            display: inline-block;
+            text-align: center;
+        }
+        #input_table .element_symbol > *:nth-child(1),
+        #output_table .element_symbol > *:nth-child(1) {
+            border: 0;
+            background-color: transparent;
+            width: 100px;
+        }
+        #input_table .element_symbol > *:nth-child(2),
+        #output_table .element_symbol > *:nth-child(2) {
+            width: 30px;
+        }
+        @media only screen and (max-width: 700px) {
+            .calculation_table {
+                flex-wrap: wrap;
+            }
+            #input_table, #output_table {
+                width: 100%;
+            }
+        }
+    </style>
+    </head>
+<body>
+    
+    <div class="calculation_table">
+        <div id="input_table">
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="2">DONNÉES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Bénéfice par action</td>
+                        <td>
+                            <div class="element_symbol">
+                                <input type="number" name="earnings_per_share">
+                                <span>€</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Rendement de dividende</td>
+                        <td>
+                            <div class="element_symbol">
+                                <input type="number" name="dividend_yield">
+                                <span>%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Prix de l'action</td>
+                        <td>
+                            <div class="element_symbol">
+                                <input type="number" name="share_price">
+                                <span>€</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Croissance à long terme attendue</td>
+                        <td>
+                            <div class="element_symbol">
+                                <input type="number" name="long_term_growth_expected">
+                                <span>%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Rendement des corporate bonds AAA</td>
+                        <td>
+                            <div class="element_symbol">
+                                <input type="number" name="yield_on_aaa_corporate_bonds">
+                                <span>%</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="output_table">
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="2">RÉSULTATS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Valeur intrinsèque de Graham</td>
+                        <td>
+                            <span class="element_symbol">
+                                <span class="grahams_intrinsic_value"></span>
+                                <span>€</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Valeur intrinsèque de Graham (ajustée aux taux d'intérêts)</td>
+                        <td>
+                            <span class="element_symbol">
+                                <span class="grahams_intrinsic_value_adjusted_interest"></span>
+                                <span>€</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            Price/Earnings-to-Growth de Lynch (PEG) ajusté aux dividendes
+                        </td>
+                        <td>
+                            <span class="element_symbol">
+                                <span class="grahams_intrinsic_value_dividend_adjusted_ratio"></span>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const $inputFileds = Array.from(
+                document.querySelectorAll("#input_table input")
+            );
+
+            // Utilisation des événements 'input' et 'change'
+            $inputFileds.forEach(function ($input) {
+                $input.addEventListener("input", calculate);
+                $input.addEventListener("change", calculate);
+            });
+
+            const $earnings_per_share = document.querySelector(
+                '#input_table input[name="earnings_per_share"]'
+            );
+            const $dividend_yield = document.querySelector(
+                '#input_table input[name="dividend_yield"]'
+            );
+            const $share_price = document.querySelector(
+                '#input_table input[name="share_price"]'
+            );
+            const $long_term_growth_expected = document.querySelector(
+                '#input_table input[name="long_term_growth_expected"]'
+            );
+            const $yield_on_aaa_corporate_bonds = document.querySelector(
+                '#input_table input[name="yield_on_aaa_corporate_bonds"]'
+            );
+
+            const $grahams_intrinsic_value = document.querySelector(
+                "#output_table .grahams_intrinsic_value"
+            );
+            const $grahams_intrinsic_value_adjusted_interest = document.querySelector(
+                "#output_table .grahams_intrinsic_value_adjusted_interest"
+            );
+            const $grahams_intrinsic_value_dividend_adjusted_ratio = document.querySelector(
+                "#output_table .grahams_intrinsic_value_dividend_adjusted_ratio"
+            );
+
+            function calculate(e) {
+                // Vérification si un champ est vide
+                if (
+                    $earnings_per_share.value === "" ||
+                    $dividend_yield.value === "" ||
+                    $share_price.value === "" ||
+                    $long_term_growth_expected.value === "" ||
+                    $yield_on_aaa_corporate_bonds.value === ""
+                ) {
+                    // Si un champ est vide, on arrête le calcul et on vide les résultats
+                    $grahams_intrinsic_value.innerText = "";
+                    $grahams_intrinsic_value_adjusted_interest.innerText = "";
+                    $grahams_intrinsic_value_dividend_adjusted_ratio.innerText = "";
+                    return;
+                }
+
+                const earnings_per_share = Number($earnings_per_share.value);
+                const dividend_yield = Number($dividend_yield.value) / 100;
+                const share_price = Number($share_price.value);
+                const long_term_growth_expected =
+                    Number($long_term_growth_expected.value) / 100;
+                const yield_on_aaa_corporate_bonds = Number(
+                    $yield_on_aaa_corporate_bonds.value / 100
+                );
+
+                const grahams_intrinsic_value =
+                    earnings_per_share * (8.5 + 2 * (long_term_growth_expected * 100));
+                
+                const grahams_intrinsic_value_adjusted_interest =
+                    earnings_per_share *
+                    (8.5 + 2 * (long_term_growth_expected * 100)) *
+                    (4.4 / (yield_on_aaa_corporate_bonds * 100));
+                
+                const grahams_intrinsic_value_dividend_adjusted_ratio =
+                    share_price /
+                    earnings_per_share /
+                    (long_term_growth_expected * 100 + dividend_yield * 100);
+
+                // Vérification de validité (pour les divisions par zéro explicites)
+                if (
+                    !isFinite(grahams_intrinsic_value) ||
+                    !isFinite(grahams_intrinsic_value_adjusted_interest) ||
+                    !isFinite(grahams_intrinsic_value_dividend_adjusted_ratio)
+                ) {
+                    // Si un utilisateur entre '0' dans un dénominateur (ex: BPA=0), on vide
+                    $grahams_intrinsic_value.innerText = "";
+                    $grahams_intrinsic_value_adjusted_interest.innerText = "";
+                    $grahams_intrinsic_value_dividend_adjusted_ratio.innerText = "";
+                    return;
+                }
+                
+                $grahams_intrinsic_value.innerText = grahams_intrinsic_value.toFixed(2);
+                $grahams_intrinsic_value_adjusted_interest.innerText = grahams_intrinsic_value_adjusted_interest.toFixed(
+                    2
+                );
+                $grahams_intrinsic_value_dividend_adjusted_ratio.innerText = grahams_intrinsic_value_dividend_adjusted_ratio.toFixed(
+                    2
+                );
+            }
+            
+            // Appel initial
+            calculate();
+        })();
+    </script>
+    </body>
+</html>
